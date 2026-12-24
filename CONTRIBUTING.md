@@ -31,3 +31,14 @@ make serve
 ```
 
 Once it starts, visit [localhost:8000](http://localhost:8000) in your browser. Edits made in the `docs/` folder will appear immediately. Commit your changes to a branch and then submit a pull request to the source repository.
+
+## Checks
+
+Before you open a pull request, run the quick checks:
+
+```bash
+make check
+```
+
+`make verify` runs the same checks and then builds the whole site. To run the
+checks automatically on each commit, install the hooks with `uv run pre-commit install`.

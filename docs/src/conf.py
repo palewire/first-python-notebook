@@ -7,25 +7,25 @@ extensions = [
 source_suffix = ".md"
 master_doc = "index"
 
-project = 'First Python Notebook'
+project = "First Python Notebook"
 year = datetime.now().year
-copyright = f'{year} palewi.re'
+copyright = f"{year} palewi.re"
 
 exclude_patterns = ["_build"]
 
 html_theme = "palewire"
 html_sidebars = {
-    '**': [
-        'about.html',
-        'navigation.html',
+    "**": [
+        "about.html",
+        "navigation.html",
     ]
 }
 html_theme_options = {
-    "canonical_url": f"https://palewi.re/docs/first-python-notebook/",
+    "canonical_url": "https://palewi.re/docs/first-python-notebook/",
 }
 
-html_static_path = ['_static']
+html_static_path = ["_static"]
 
-pygments_style = 'sphinx'
+pygments_style = "sphinx"
 
 # jupyter_execute_notebooks = "off"

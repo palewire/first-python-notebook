@@ -98,3 +98,10 @@ ENV/
 
 # rendered html
 docs/_build_html
+
+# Tool caches and build output
+.ruff_cache/
+.ty/
+_dist/
+.claude/skills
+.env.worktree
