@@ -19,6 +19,8 @@ jobs:
       - id: checkout
         name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - id: install-uv
         name: Install uv
@@ -26,7 +28,7 @@ jobs:
         with:
           version: "0.11.29"
           enable-cache: true
-      
+
       - id: install-python
         name: Install Python
         run: uv python install 3.13

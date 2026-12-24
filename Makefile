@@ -77,6 +77,7 @@ build: ## Build a release candidate
 	$(call banner,🏗️ Building release candidate 🏗️)
 	@cd docs && uv run sphinx-build -b html src _build
 	@mkdir -p docs/_build/_extra/
+	@rm -rf _dist/
 	@mkdir _dist/
 	@uv run jupyter lite build --contents ./jupyterlite/ --output-dir=./_dist/
 	@mv ./_dist/* docs/_build/_extra/
@@ -85,10 +86,54 @@ build: ## Build a release candidate
 # Extras
 #
 
-format: ## automatically format Python code with black
+format: ## Format Python code with Ruff
 	$(call banner,       🪥 Cleaning code 🪥)
-	@$(UV) black .
+	@$(UV) ruff format
 
+
+#
+# Checks and worktree helpers (from palewire/python-open-source-template)
+#
+
+bootstrap: ## Prepare this checkout and install locked dependencies
+	python3 scripts/worktree_bootstrap.py --uv "uv"
+	$(MAKE) link-skills
+
+link-skills: ## Link .claude/skills to .github/skills so Claude Code finds the project skills
+	@if [ -e .claude/skills ] && [ ! -L .claude/skills ]; then \
+		echo ".claude/skills is a real folder, not a link. Move it aside first, then run make link-skills again." >&2; \
+		exit 1; \
+	fi
+	mkdir -p .claude
+	ln -sfn ../.github/skills .claude/skills
+
+prune-worktrees: ## List finished worktrees that are safe to remove (ARGS=--apply removes them)
+	python3 scripts/worktree_prune.py $(ARGS)
+
+check: diff-check lint format-check type-check workflow-check suppression-check ## Run fast, non-mutating code checks
+
+verify: check build ## Run all local CI checks, including the site build
+
+diff-check: ## Check the diff for whitespace errors
+	git diff --check
+
+lint: ## Check code with Ruff
+	@$(UV) ruff check
+
+format-check: ## Check formatting with Ruff
+	@$(UV) ruff format --check
+
+type-check: ## Check static types with ty
+	@$(UV) ty check
+
+workflow-check: ## Audit GitHub Actions workflows with Zizmor
+	@$(UV) zizmor .github/workflows
+
+suppression-check: ## Fail if lint or type-check suppressions grew past the baseline
+	@$(UV) python scripts/check_suppression_inventory.py
+
+hooks: ## Run all pre-commit hooks (may modify files)
+	@$(UV) pre-commit run --all-files
 
 help: ## Show this help. Example: make help
 	@egrep -h '\s##\s' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -97,4 +142,6 @@ help: ## Show this help. Example: make help
 # Mark all the commands that don't have a target
 .PHONY: help \
         format \
-        serve
+        serve \
+        bootstrap link-skills prune-worktrees check verify diff-check lint \
+        format-check type-check workflow-check suppression-check hooks

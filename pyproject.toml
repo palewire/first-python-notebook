@@ -29,8 +29,70 @@ classifiers = [
 
 [dependency-groups]
 dev = [
-    "black",
+    "click",
+    "pre-commit",
+    "ruff",
+    "ty",
+    "zizmor",
 ]
 
 [tool.setuptools]
 packages = []
+
+[tool.ruff]
+target-version = "py313"
+# The tutorial notebooks are teaching material, so tools never rewrite them.
+extend-exclude = ["jupyterlite", "docs/jupyter_execute", "_dist"]
+# pydoclint (DOC) rules are still in preview, so opt in to them by name only.
+preview = true
+
+[tool.ruff.lint]
+explicit-preview-rules = true
+select = [
+    "E", "F", "B", "C4", "DTZ", "G", "LOG", "W", "I", "UP", "N", "ANN", "YTT",
+    "S", "BLE", "FA", "ICN", "PIE", "Q", "RSE", "RET", "SLOT", "SIM", "TID",
+    "PTH", "PT", "TC", "FLY", "PERF", "RUF", "D",
+    "DOC201", "DOC402", "DOC403", "DOC501", "DOC502",
+]
+ignore = [
+    "E501",    # Line length
+    "UP046",   # Generic class `Loader` uses `Generic` subclass instead of type parameters
+    "S101",    # Allow assert
+    "SIM103",  # Allow for True/False returns after a test
+    "SIM108",  # Don't force ternary expressions
+    "SIM117",  # Allow for nested with statements
+    "PERF401", # For for appending to a list
+    "RUF001",  # Allow for curly quotes
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Sphinx settings file: plain module-level variables, no functions to document.
+"docs/src/conf.py" = ["D", "ANN", "DTZ", "Q", "RUF012"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+include = ["scripts", "docs/src/conf.py"]
+exclude = [".venv/**", "**/__pycache__"]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-explicit-return = "error"
+invalid-typed-dict-key = "error"
+invalid-assignment = "error"
+incompatible-method-override = "error"
+missing-attribute = "error"
+possibly-missing-attribute = "error"
+missing-type-argument = "error"
+no-matching-overload = "error"
+unsound-return = "error"
+possibly-unresolved-reference = "warn"
+unused-ignore-comment = "error"
